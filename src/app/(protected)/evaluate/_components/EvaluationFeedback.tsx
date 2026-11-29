@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { Skeleton } from "@/app/_components/states/Skeleton";
 import { BookStackSketch, HallSketch } from "@/app/(protected)/dashboard/_components/Illustrations";
+import { compareExpected, type ExpectedMarks } from "../_lib/expected-marks";
 import { buildFeedbackView, formatMarks, type FeedbackSource, type GapItem, type LostRow } from "../_lib/feedback";
 
 const card = "rounded-2xl border shadow-[0_1px_2px_rgb(22_24_29/0.04)]";
@@ -205,6 +206,7 @@ export interface FeedbackResult extends FeedbackSource {
 
 export function EvaluationFeedback({
   result,
+  expected,
   questionLabel,
   studentAnswer,
   onRetry,
@@ -213,6 +215,8 @@ export function EvaluationFeedback({
   children,
 }: {
   result: FeedbackResult;
+  /** What the student expected before marking; null or "unsure" shows no comparison. */
+  expected: ExpectedMarks | null;
   /** e.g. "Question 4(b)" — from the selected question, never from the answer. */
   questionLabel: string;
   studentAnswer: string;
@@ -225,6 +229,7 @@ export function EvaluationFeedback({
 }) {
   const view = useMemo(() => buildFeedbackView(result, studentAnswer), [result, studentAnswer]);
   const objective = Boolean(result.is_objective);
+  const comparison = compareExpected(expected, result.marks_awarded, result.total_marks);
   const { counts } = view;
   const total = formatMarks(result.total_marks);
   // False when the response carried no per-point data at all. The panels then
@@ -256,6 +261,13 @@ export function EvaluationFeedback({
               ) : null
             ) : result.examiner_feedback?.trim() ? (
               <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-foreground/85">{result.examiner_feedback.trim()}</p>
+            ) : null}
+
+            {comparison ? (
+              <div className="mt-4 border-l-2 border-accent pl-4 text-left">
+                <p className="text-[15px] font-semibold text-foreground tabular-nums">{comparison.headline}</p>
+                <p className="mt-0.5 text-[13.5px] leading-relaxed text-foreground/80">{comparison.note}</p>
+              </div>
             ) : null}
 
             {!objective && (counts.awarded || counts.partial || counts.missed) ? (

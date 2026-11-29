@@ -52,6 +52,11 @@ BoardEdge (package name `std-auth`) is an AI-powered answer evaluation platform 
 - Shared grading code (`buildUserMessage`, `ClaudeEvalSchema`, `reserveTokens`/`refundTokens`, `persistSubmission`, anchors) lives in [src/lib/evaluation/grading.ts](src/lib/evaluation/grading.ts), moved verbatim from the typed route so both paths grade identically.
 - JSX gotcha seen here: text right after a `{expression}` loses its leading space when it contains an HTML entity (`&rsquo;`, `&apos;`). Use literal `’` in such text.
 
+### Expected marks (asked before marking)
+
+- On `/evaluate`, marking a written answer waits until the student picks the marks they expect, or "Not sure". Photo answers ask in transcript review, before marks appear. Objective questions, questions with no known total, and practice papers don't ask. The result shows how close they were. Logic: [expected-marks.ts](<src/app/(protected)/evaluate/_lib/expected-marks.ts>).
+- The expected mark stays in the browser. It must never be part of an evaluate request (it could bias the grade), and it isn't saved. `expected_marks_chosen` records only "mark" or "unsure". Saving it needs a migration and a privacy policy update first.
+
 ### English Language (Paper 1)
 
 - Comprehension and picture questions carry `questions.stimulus` with `include_in_grading: true`; `questionTextForGrading()` ([grading.ts](src/lib/evaluation/grading.ts)) puts the passage or picture description ahead of the question on every grading path. Keep it on any new path. Rows without the flag grade unchanged.

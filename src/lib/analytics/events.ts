@@ -44,6 +44,12 @@ export const EVENTS = {
   /** First keystroke / option pick on a question. Separates "looked" from "tried". */
   ANSWER_TYPING_STARTED: "answer_typing_started",
   ANSWER_SUBMITTED: "answer_submitted",
+  /**
+   * Browser: an answer went for marking after the expected-marks question.
+   * Carries `choice` ("mark" | "unsure") and `input_mode`. Never the mark
+   * itself, which stays in the browser (evaluate/_lib/expected-marks.ts).
+   */
+  EXPECTED_MARKS_CHOSEN: "expected_marks_chosen",
   EVALUATION_COMPLETED: "evaluation_completed",
   EVALUATION_FAILED: "evaluation_failed",
   /** Selected a question, or started typing, then left without submitting. */

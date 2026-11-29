@@ -17,7 +17,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, ImagePlus, X } from "lucide-react";
+import { EVENTS } from "@/lib/analytics/events";
+import { track } from "@/lib/analytics/track";
 import { btnPrimary, btnSecondary, errorAlert, inputBase } from "@/lib/ui";
+import { markOptions, type ExpectedMarks } from "../_lib/expected-marks";
+import { ExpectedMarksField } from "./ExpectedMarksField";
 
 const MAX_PAGES = 3;
 const MAX_EDGE_PX = 1600;
@@ -73,16 +77,22 @@ const normalise = (t: string) => t.replace(UNCERTAIN_RE, "").replace(/\s+/g, " "
 export function HandwrittenAnswer<Result extends { tokens_remaining: number }>({
   question,
   disabled,
+  totalMarks,
   onUploadStart,
   onTokens,
   onResult,
 }: {
   question: HandwrittenQuestionKey;
   disabled: boolean;
+  /** For the expected-marks question. null skips it. */
+  totalMarks: number | null;
   /** Fired as the photos are sent, for the page's submit telemetry. */
   onUploadStart: (pages: number) => void;
   onTokens: (remaining: number) => void;
-  onResult: (result: Result & { transcript: string; transcript_edited: boolean }) => void;
+  onResult: (
+    result: Result & { transcript: string; transcript_edited: boolean },
+    expected: ExpectedMarks | null,
+  ) => void;
 }) {
   const [stage, setStage] = useState<Stage>("capture");
   const [pages, setPages] = useState<Page[]>([]);
@@ -90,6 +100,10 @@ export function HandwrittenAnswer<Result extends { tokens_remaining: number }>({
   const [transcript, setTranscript] = useState("");
   const [original, setOriginal] = useState("");
   const [sealed, setSealed] = useState<string | null>(null);
+  // Asked in review: after the student has reread the answer, before any marks
+  // are shown. Each newly read photo starts unanswered.
+  const [expected, setExpected] = useState<ExpectedMarks | null>(null);
+  const needsExpected = markOptions(totalMarks).length > 0 && expected === null;
   const [messageIndex, setMessageIndex] = useState(0);
   const [zoomed, setZoomed] = useState<string | null>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
@@ -161,6 +175,7 @@ export function HandwrittenAnswer<Result extends { tokens_remaining: number }>({
       setOriginal(data.transcript);
       setTranscript(data.transcript);
       setSealed(data.sealed);
+      setExpected(null);
       setStage("review");
     } catch {
       setError("Network error. Check your connection and try again.");
@@ -169,7 +184,7 @@ export function HandwrittenAnswer<Result extends { tokens_remaining: number }>({
   }
 
   async function confirm() {
-    if (!sealed || !transcript.trim()) return;
+    if (!sealed || !transcript.trim() || needsExpected) return;
     setError(null);
     setStage("confirming");
     try {
@@ -187,8 +202,14 @@ export function HandwrittenAnswer<Result extends { tokens_remaining: number }>({
         if (dead) setSealed(null);
         return;
       }
+      if (expected !== null) {
+        track(EVENTS.EXPECTED_MARKS_CHOSEN, {
+          choice: expected === "unsure" ? "unsure" : "mark",
+          input_mode: "handwritten",
+        });
+      }
       onTokens(data.tokens_remaining);
-      onResult(data);
+      onResult(data, expected);
       setStage("capture");
       setSealed(null);
       setPages((prev) => {
@@ -305,7 +326,14 @@ export function HandwrittenAnswer<Result extends { tokens_remaining: number }>({
           </p>
         )}
 
-        <button type="button" onClick={confirm} disabled={busy || !transcript.trim()} className={btnPrimary}>
+        <ExpectedMarksField total={totalMarks} value={expected} onChange={setExpected} disabled={busy} />
+
+        <button
+          type="button"
+          onClick={confirm}
+          disabled={busy || !transcript.trim() || needsExpected}
+          className={btnPrimary}
+        >
           {busy
             ? edited
               ? "Marking your corrected answer…"
@@ -314,6 +342,11 @@ export function HandwrittenAnswer<Result extends { tokens_remaining: number }>({
               ? "Mark my corrected answer"
               : "Looks right, show my marks"}
         </button>
+        {needsExpected ? (
+          <p className="text-center text-xs text-muted-foreground" role="status">
+            Choose a mark or “Not sure” to continue.
+          </p>
+        ) : null}
         <p className="text-center text-xs text-muted-foreground">
           {edited
             ? "You changed the transcript, so it will be marked again. No extra credit."

@@ -35,6 +35,8 @@ import { clearDraft, readDraft, saveDraft } from "@/lib/drafts";
 import { QuestionPicker } from "./_components/QuestionPicker";
 import { HandwrittenAnswer } from "./_components/HandwrittenAnswer";
 import { EvaluationFeedback, EvaluationFeedbackSkeleton } from "./_components/EvaluationFeedback";
+import { ExpectedMarksField } from "./_components/ExpectedMarksField";
+import { markOptions, type ExpectedMarks } from "./_lib/expected-marks";
 import { buildFeedbackView, formatMarks } from "./_lib/feedback";
 import { ContextBlock, FigureSlot, FigureViewer } from "../_components/QuestionSheetParts";
 import {
@@ -237,6 +239,12 @@ export default function EvaluatePage() {
   const [reportFailed,      setReportFailed]      = useState(false);
   // Written questions only: type the answer, or photograph a handwritten one.
   const [answerMode,        setAnswerMode]        = useState<"type" | "photo">("type");
+  // What the student expects the typed answer to get. null = not chosen yet,
+  // which is how every attempt starts. Cleared once a result arrives.
+  const [expected,          setExpected]          = useState<ExpectedMarks | null>(null);
+  // The expectation the shown result is compared with. Separate from the above
+  // so choosing again for a retry can't rewrite the result on screen.
+  const [resultExpected,    setResultExpected]    = useState<ExpectedMarks | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const answerRef = useRef<HTMLTextAreaElement>(null);
   // Set by "Retry with guidance": what the last attempt lost marks on, kept
@@ -505,7 +513,7 @@ export default function EvaluatePage() {
     setQuestionsError(false);
     setSelectedQuestionId("");
     setStudentAnswer(""); setDraftRestored(false); setResult(null); setError(null);
-    setRetryGuidance(null);
+    setRetryGuidance(null); setExpected(null);
   }, [flushAbandonment]);
 
   /** Step 5 commits a question — or, with "", reopens Browse. */
@@ -518,7 +526,7 @@ export default function EvaluatePage() {
     // Pick up where a failed request, refresh or crash left off on this question.
     const draft = id ? readDraft(id) : "";
     setStudentAnswer(draft); setDraftRestored(Boolean(draft)); setResult(null); setError(null);
-    setRetryGuidance(null);
+    setRetryGuidance(null); setExpected(null);
     // Reset the figure-report form too, or a report typed for one question
     // would carry over — and worse, the "we'll review this" acknowledgement
     // would still be showing against a different figure.
@@ -534,6 +542,14 @@ export default function EvaluatePage() {
 
     beginAttempt(q, source);
   }, [flushAbandonment, questions, beginAttempt]);
+
+  // Written answers only: an objective answer is simply right or wrong, so
+  // there is nothing to judge. Also skipped when the total isn't known.
+  const asksExpected = Boolean(
+    selectedQuestion &&
+    isSubjectiveGraded(selectedQuestion) &&
+    markOptions(totalMarksOf(selectedQuestion)).length
+  );
 
   // ─── Loading message rotation (non-OCR path only — no upload path exists yet) ─
 
@@ -554,6 +570,7 @@ export default function EvaluatePage() {
   // event handler — so Date.now() there reads as an impure call during render.
   const handleSubmit = useCallback(async () => {
     if (!subject || !selectedQuestion || !studentAnswer.trim()) return;
+    if (asksExpected && expected === null) return;
 
     const timeToSubmit = questionOpenedAt.current ? Date.now() - questionOpenedAt.current : null;
     // Closes the abandonment window for this question before any await, so a
@@ -572,6 +589,12 @@ export default function EvaluatePage() {
       time_to_submit_ms: timeToSubmit,
       source: attemptRef.current?.source ?? null,
     });
+    if (expected !== null) {
+      track(EVENTS.EXPECTED_MARKS_CHOSEN, {
+        choice: expected === "unsure" ? "unsure" : "mark",
+        input_mode: "typed",
+      });
+    }
 
     setEvaluating(true); setResult(null); setError(null); setErrorRetryable(false); setLoadingMessageIndex(0);
     setLimitReached(false); setFeedbackText(""); setFeedbackSent(false); setFeedbackStatus("idle");
@@ -636,6 +659,8 @@ export default function EvaluatePage() {
       // Marked and saved server-side: only now is the local draft redundant.
       clearDraft(selectedQuestion.id);
       setResult(res.data);
+      setResultExpected(expected);
+      setExpected(null);
       setRetryGuidance(null);
       if (res.data.tokens_remaining !== undefined) setTokensRemaining(res.data.tokens_remaining);
       // The feedback renders full-width below the editor: bring it into view,
@@ -643,7 +668,7 @@ export default function EvaluatePage() {
       requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     }
     setEvaluating(false);
-  }, [subject, selectedQuestion, studentAnswer]);
+  }, [subject, selectedQuestion, studentAnswer, asksExpected, expected]);
 
   // ─── Handwritten answers ──────────────────────────────────────────────────
   //
@@ -672,11 +697,16 @@ export default function EvaluatePage() {
     setEvalRating(null); setEvalFeedbackText(""); setEvalIssueTags([]); setEvalFeedbackStatus("idle");
   }, [selectedQuestion, subject]);
 
-  const handleHandwrittenResult = useCallback((data: EvaluationResult & { transcript: string }) => {
+  const handleHandwrittenResult = useCallback((
+    data: EvaluationResult & { transcript: string },
+    expectedMarks: ExpectedMarks | null,
+  ) => {
     // The confirmed transcript is the answer on record, so it is what the
     // rest of the page (feedback, reattempts) treats as the student's answer.
     setStudentAnswer(data.transcript);
     setResult(data);
+    setResultExpected(expectedMarks);
+    setExpected(null);
     setRetryGuidance(null);
     requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }, []);
@@ -804,7 +834,8 @@ export default function EvaluatePage() {
     : 0;
   const canSubmit = Boolean(
     subject && selectedQuestion && studentAnswer.trim() &&
-    !evaluating && !isDiagramBlocked(selectedQuestion)
+    !evaluating && !isDiagramBlocked(selectedQuestion) &&
+    (!asksExpected || expected !== null)
   );
 
   // ─── Auth gate ────────────────────────────────────────────────────────────
@@ -1099,6 +1130,7 @@ export default function EvaluatePage() {
                           question_number: selectedQuestion.question_number,
                         }}
                         disabled={!selectedQuestion.question_text?.trim()}
+                        totalMarks={totalMarksOf(selectedQuestion)}
                         onUploadStart={handleHandwrittenUpload}
                         onTokens={setTokensRemaining}
                         onResult={handleHandwrittenResult}
@@ -1108,9 +1140,27 @@ export default function EvaluatePage() {
                 )}
 
                 {!(isSubjectiveGraded(selectedQuestion) && answerMode === "photo") && (
-                <button onClick={handleSubmit} disabled={!canSubmit} className={btnPrimary}>
-                  {evaluating ? "Evaluating…" : "Evaluate"}
-                </button>
+                  <>
+                    {asksExpected && (
+                      <ExpectedMarksField
+                        key={selectedQuestion.id}
+                        total={totalMarksOf(selectedQuestion)}
+                        value={expected}
+                        onChange={setExpected}
+                        disabled={evaluating}
+                      />
+                    )}
+                    <button onClick={handleSubmit} disabled={!canSubmit} className={btnPrimary}>
+                      {evaluating ? "Evaluating…" : "Evaluate"}
+                    </button>
+                    {/* With an answer written, this is the only thing holding
+                        the button back, so say so. */}
+                    {asksExpected && expected === null && studentAnswer.trim() && !evaluating && (
+                      <p className="m-0 text-center text-xs text-muted-foreground" role="status">
+                        Choose a mark or “Not sure” before you evaluate.
+                      </p>
+                    )}
+                  </>
                 )}
                 <TokenBadge
                   tokensRemaining={tokensRemaining}
@@ -1207,6 +1257,7 @@ export default function EvaluatePage() {
         <div ref={resultRef} className="mt-8 scroll-mt-6">
           <EvaluationFeedback
             result={result}
+            expected={resultExpected}
             questionLabel={selectedQuestion ? `Question ${selectedQuestion.question_number}` : "Your answer"}
             studentAnswer={studentAnswer}
             // Rewriting teaches nothing once the marks are full, or once an
