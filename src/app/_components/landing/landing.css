@@ -1,0 +1,297 @@
+/* Landing-page styles that Tailwind utilities can't express: type settings,
+   the dark band's scoped tokens, and the motion. Imported by page.tsx only.
+
+   Motion rules, so the page stays fast and never blank:
+   • Nothing is hidden until JavaScript has run. <ScrollReveal> marks only
+     elements still below the fold as "wait", so a slow in-app browser or a
+     script failure leaves a complete page.
+   • Entrances that must play on load are plain CSS keyframes. They don't wait
+     for hydration, so they can't delay the headline.
+   • Reduced motion: globals.css collapses every duration, and <ScrollReveal>
+     never hides anything. Delays are zeroed at the end of this file.
+
+   These classes are unlayered, so they beat Tailwind utilities for the
+   properties they set. */
+
+/* ─── Type ─────────────────────────────────────────────────────────────────── */
+
+.lp-h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 1.5rem + 4.6vw, 5.25rem);
+  font-variation-settings: "opsz" 144, "SOFT" 0, "WONK" 1;
+  font-weight: 480;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+.lp-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(2.125rem, 1.4rem + 2.9vw, 3.75rem);
+  font-variation-settings: "opsz" 96, "SOFT" 0, "WONK" 0;
+  font-weight: 480;
+  letter-spacing: -0.028em;
+  line-height: 1.04;
+}
+
+.lp-h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  font-variation-settings: "opsz" 48, "SOFT" 0, "WONK" 0;
+  font-weight: 520;
+  letter-spacing: -0.018em;
+  line-height: 1.15;
+}
+
+/* Student answers and pen marks. Loaded in page.tsx for this page only. */
+.lp-hand {
+  font-family: var(--font-hand), "Segoe Print", "Bradley Hand", cursive;
+}
+
+/* ─── Surfaces ─────────────────────────────────────────────────────────────── */
+
+/* A dark band. Restates the core tokens plus the ones derived from them:
+   derived values are resolved on :root and inherited as finished colours, so
+   they wouldn't follow the core tokens by themselves. Inside this class, use
+   the canonical utilities (bg-bg, text-ink, border-rule …). The older aliases
+   (bg-background …) were also resolved on :root and stay light. */
+.lp-ink {
+  --bg: #16181d;
+  --surface: #1f2229;
+  --ink: #f4f2ec;
+  --ink-muted: #a9afb8;
+  --rule: #363b45;
+  --accent: #ff7a63;
+  --awarded: #5cc798;
+  --accent-subtle: color-mix(in srgb, var(--accent) 14%, transparent);
+  --awarded-subtle: color-mix(in srgb, var(--awarded) 14%, transparent);
+  background-color: var(--bg);
+  color: var(--ink);
+}
+
+/* Ruled answer paper. Set --line for larger handwriting. The red margin line
+   is a border on the element. */
+.lp-script {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--line, 2rem) - 1px),
+    color-mix(in srgb, var(--rule) 70%, transparent) calc(var(--line, 2rem) - 1px),
+    color-mix(in srgb, var(--rule) 70%, transparent) var(--line, 2rem)
+  );
+  line-height: var(--line, 2rem);
+}
+/* Tailwind's text-size utilities set a line-height too, which would lift the
+   writing off the lines. */
+.lp-script > * {
+  line-height: inherit;
+}
+
+.lp-frame {
+  border: 1px solid var(--rule);
+  border-radius: 1.25rem;
+  background: var(--surface);
+  box-shadow:
+    0 1px 2px rgb(22 24 29 / 0.04),
+    0 18px 40px -20px rgb(22 24 29 / 0.18);
+}
+
+/* ─── Buttons ──────────────────────────────────────────────────────────────── */
+
+/* Fixed red in both bands: white on the dark band's lighter accent would be
+   too low in contrast. White on #C43D2B is 5.3:1. */
+.lp-btn {
+  background-color: #c43d2b;
+  color: #fff;
+  transition:
+    background-color var(--duration-fast) var(--ease-editorial),
+    transform var(--duration-fast) var(--ease-editorial);
+}
+.lp-btn:hover {
+  background-color: #a93322;
+}
+.lp-btn:active {
+  transform: scale(0.98);
+}
+.lp-btn:disabled {
+  background-color: var(--rule);
+  color: var(--ink-muted);
+  transform: none;
+}
+.lp-arrow {
+  transition: transform var(--duration-base) var(--ease-editorial);
+}
+:is(a, button):hover > .lp-arrow {
+  transform: translateX(3px);
+}
+
+/* ─── Scroll reveals ───────────────────────────────────────────────────────── */
+
+[data-rise="wait"] {
+  opacity: 0;
+  transform: translateY(22px);
+}
+[data-rise="in"] {
+  transition:
+    opacity 600ms var(--ease-editorial),
+    transform 700ms var(--ease-editorial);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+
+/* A pen stroke through text. A background line rather than a pseudo-element,
+   so it follows the words when they wrap. */
+.lp-strike {
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-position: 0 58%;
+  background-size: 100% 2px;
+  transition: background-size 700ms var(--ease-editorial) 350ms;
+}
+[data-rise="wait"] .lp-strike {
+  background-size: 0 2px;
+}
+.lp-credit {
+  transition:
+    opacity 500ms var(--ease-editorial) 850ms,
+    transform 500ms var(--ease-editorial) 850ms;
+}
+[data-rise="wait"] .lp-credit {
+  opacity: 0;
+  transform: translateX(-10px);
+}
+
+.lp-fill {
+  transform-origin: left;
+  transition: transform 800ms var(--ease-editorial) calc(var(--i, 0) * 40ms);
+}
+[data-rise="wait"] .lp-fill {
+  transform: scaleX(0);
+}
+
+/* ─── Entrances ────────────────────────────────────────────────────────────── */
+
+@keyframes lp-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes lp-pen {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes lp-sweep {
+  from {
+    background-size: 0 100%;
+  }
+}
+@keyframes lp-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-14deg) scale(1.5);
+  }
+}
+@keyframes lp-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes lp-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes lp-scan {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(var(--scan, 16rem));
+  }
+}
+@keyframes lp-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.lp-enter {
+  animation: lp-enter 600ms var(--ease-editorial) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+.lp-pen {
+  stroke-dasharray: 1;
+  animation: lp-pen 600ms ease-in-out both;
+  animation-delay: var(--d, 0ms);
+}
+.lp-stamp {
+  animation: lp-stamp 420ms var(--ease-editorial) both;
+  animation-delay: var(--d, 0ms);
+}
+.lp-grow-x {
+  transform-origin: left;
+  animation: lp-grow-x 800ms var(--ease-editorial) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+.lp-grow-y {
+  transform-origin: bottom;
+  animation: lp-grow-y 600ms var(--ease-editorial) both;
+}
+.lp-wipe {
+  animation: lp-wipe 700ms var(--ease-editorial) both;
+}
+.lp-scan {
+  animation: lp-scan 1.6s ease-in-out infinite alternate;
+}
+
+/* Highlighter over a quoted phrase: green earned the mark, red lost it. */
+.lp-mark {
+  --wash: var(--awarded-wash);
+  --edge: var(--awarded);
+  border-radius: 2px;
+  padding-block: 0.1em;
+  color: inherit;
+  background: linear-gradient(var(--wash), var(--wash)) no-repeat 0 0 / 100% 100%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  text-decoration: underline 2px var(--edge);
+  text-underline-offset: 0.28em;
+  animation: lp-sweep 700ms var(--ease-editorial) both;
+  animation-delay: var(--d, 0ms);
+}
+.lp-mark[data-tone="missed"] {
+  --wash: var(--status-wrong-wash);
+  --edge: var(--accent);
+  text-decoration-style: wavy;
+  text-decoration-thickness: 1.5px;
+}
+
+/* ─── Range input ──────────────────────────────────────────────────────────── */
+
+.lp-range {
+  height: 2.75rem; /* a thumb-sized target around a thin track */
+  width: 100%;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-enter,
+  .lp-pen,
+  .lp-stamp,
+  .lp-grow-x,
+  .lp-grow-y,
+  .lp-wipe,
+  .lp-mark {
+    animation: none;
+  }
+  .lp-strike,
+  .lp-credit,
+  .lp-fill,
+  [data-rise="in"] {
+    transition-delay: 0ms;
+  }
+}

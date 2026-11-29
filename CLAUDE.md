@@ -36,6 +36,13 @@ BoardEdge (package name `std-auth`) is an AI-powered answer evaluation platform 
 - `src/app/(protected)/*` — dashboard, evaluate, history, account pages (route group, requires auth per middleware). `src/app/(auth)/*` — login/signup/forgot-password. `src/app/api/*` — evaluate, usage (daily token count), feedback.
 - [src/lib/ui.ts](src/lib/ui.ts) — shared Tailwind class-string constants (buttons, cards, inputs, score-badge coloring) and [boardedge-design-system-v2.md](boardedge-design-system-v2.md) — the authoritative color-token spec (dark-navy/gold theme, semantic colors for points-hit/missed/conceptual-errors/etc). Check this doc before hand-picking colors for eval/history UI.
 
+### Landing page
+
+- [src/app/page.tsx](src/app/page.tsx) is a static prerender; keep it that way. Sections are in `src/app/_components/landing/`, and content is in `src/app/_data/`: `landing.ts` (facts, limits, FAQ), `demo.ts` (sample answers, no model call), `illustrative.ts` (example figures) and `social-proof.ts` (four testimonial slots and a verified student count, hidden in production until filled). Never invent entries for `social-proof.ts`.
+- `LIVE` in `landing.ts` reads the server switches for photo marking and Parent Reports when the page is built, so a feature that's off is shown as paused or coming soon. Gate any new claim the same way.
+- Motion is CSS plus IntersectionObserver ([landing.css](src/app/_components/landing/landing.css)), with no GSAP. Content is never hidden before JavaScript runs. Inside the dark `.lp-ink` band, use canonical tokens (`bg-bg`, `text-ink`), not the older aliases.
+- `duration-base` and `duration-slow` are **not** real Tailwind v4 utilities (they silently fall back to 150 ms). Use `duration-300`/`duration-500`, or `var(--duration-*)` in CSS.
+
 ### Handwritten answers (photo → transcript review → marks)
 
 - One Claude vision call reads the photo(s) **and** grades the transcript ([src/lib/evaluation/handwritten.ts](src/lib/evaluation/handwritten.ts)): the examiner prompt is used unchanged with a Section 10 addendum appended. `POST /api/evaluate/handwritten` returns only the transcript; the grade travels back to the browser **sealed** (AES-256-GCM, key derived from `PARENT_CONSENT_TOKEN_SECRET`), so marks can't be seen or altered before the student reviews the transcript.

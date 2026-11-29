@@ -1,14 +1,8 @@
-// The single real evaluation the landing page is built around (handoff §6).
+// The single real evaluation the landing page shows (handoff §6).
 //
-// Act 1 shows this answer being written; Act 2 marks it. Same record, one
-// source — the narrative only works if the answer the visitor watches being
-// written is the one they then watch being marked.
-//
-// The record itself lives in `src/lib/data/act2-showcase.json`, the path §6
-// names, in the shipped `EvaluationOutput` shape field-for-field. This module
-// is a typed view over it, not a second copy: `SHOWCASE` below renames a few
-// fields for the camelCase call sites in Act 1 and reads every value from the
-// JSON, so the two cannot drift.
+// The record lives in `src/lib/data/act2-showcase.json`, the path §6 names, in
+// the shipped `EvaluationOutput` shape field-for-field. This module is a typed
+// view over it. The sample-marking demo (./demo.ts) is the only reader.
 //
 // Everything in that file is real: the extracted 2024 ICSE History & Civics
 // question, the founder's own submitted answer, and the output a real
@@ -53,40 +47,3 @@ export interface ShowcaseEvaluation {
 // so the assertion is narrowing a known-good literal set, not papering over an
 // unverified shape — the validator is what actually checks those values.
 export const SHOWCASE_EVAL = showcase as ShowcaseEvaluation;
-
-export interface ShowcaseRecord {
-  subject: string;
-  board: string;
-  year: number;
-  questionNumber: string;
-  questionText: string;
-  studentAnswerText: string;
-  totalMarks: number;
-  marksAwarded: number;
-}
-
-export const SHOWCASE: ShowcaseRecord = {
-  subject: SHOWCASE_EVAL.subject,
-  board: SHOWCASE_EVAL.board,
-  year: SHOWCASE_EVAL.year,
-  questionNumber: SHOWCASE_EVAL.question_number,
-  questionText: SHOWCASE_EVAL.question_text,
-  studentAnswerText: SHOWCASE_EVAL.student_answer_text,
-  totalMarks: SHOWCASE_EVAL.total_marks,
-  marksAwarded: SHOWCASE_EVAL.marks_awarded,
-};
-
-/**
- * The answer split into the sentences Act 1 reveals one at a time.
- *
- * Split at the sentence boundary rather than stored as an array so the prose
- * stays the single source of truth — and so the string Act 2 anchors into is
- * byte-identical to the one Act 1 displays. Authoring two copies is how
- * `matched_text` and the rendered answer drift apart.
- */
-export function showcaseSentences(): string[] {
-  return SHOWCASE.studentAnswerText
-    .split(/(?<=\.)\s+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-}

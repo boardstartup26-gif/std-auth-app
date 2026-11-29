@@ -15,6 +15,22 @@ export const EVENTS = {
   /** Fired once per browser, the first time we ever see this visitor. */
   VISITOR_FIRST_TOUCH: "visitor_first_touch",
 
+  // ── Landing page ───────────────────────────────────────────────────────────
+  // Browser events. They carry which control was used and nothing about the
+  // visitor, and share the anon id with SIGNUP_COMPLETED and
+  // EVALUATION_COMPLETED (`is_first_evaluation`), so a CTA click or a demo can
+  // be followed through to a signup and a first evaluation.
+  /** A landing-page link to signup, login or the demo. Carries `placement` and `target`. */
+  LANDING_CTA_CLICKED: "landing_cta_clicked",
+  /**
+   * The sample-marking demo. Carries `action` ("sample_selected" | "marked" |
+   * "detail_opened" | "rewrite_shown") and `sample`; "marked" adds `guess` and
+   * `correct`, "detail_opened" adds `detail`.
+   */
+  LANDING_DEMO_USED: "landing_demo_used",
+  /** A product preview was opened or operated. Carries `section` and `feature`. */
+  LANDING_FEATURE_USED: "landing_feature_used",
+
   // ── Auth conversion ────────────────────────────────────────────────────────
   SIGNUP_STARTED: "signup_started",
   SIGNUP_COMPLETED: "signup_completed",
