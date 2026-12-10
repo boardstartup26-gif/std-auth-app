@@ -80,21 +80,35 @@ function normaliseAnswer(raw: string): string {
     .replace(/\s+/g, " ");
 }
 
+// Splits an MCQ answer into its option letter and its wording. Imports label
+// options as "(b) …", "b) …" or "b. …", and some keys are the bare letter. The
+// space required after "b." keeps "A.C. generator" from reading as option a.
+function parseMcqAnswer(raw: string): { letter: string | null; text: string } {
+  const trimmed = raw.trim().toLowerCase();
+  const label = trimmed.match(/^(?:\(?([a-d])\)|([a-d])\.(?=\s|$)|([a-d])$)/);
+  return {
+    letter: label ? (label[1] ?? label[2] ?? label[3]) : null,
+    text: trimmed
+      .slice(label ? label[0].length : 0)
+      .trim()
+      .replace(/\.+$/, "")
+      .replace(/\s+/g, " "),
+  };
+}
+
 function matchesSingleAnswer(
   userAnswer: string,
   correctAnswer: string,
   questionType: string | null
 ): boolean {
-  const userNorm = normaliseAnswer(userAnswer);
-  const correctNorm = normaliseAnswer(correctAnswer);
-
   if (questionType === "mcq") {
-    const userLetter = userAnswer.trim().toUpperCase().charAt(0);
-    const correctLetter = correctAnswer.trim().toUpperCase().charAt(0);
-    return (
-      userNorm === correctNorm ||
-      (userLetter === correctLetter && /^[A-D]$/.test(userLetter))
-    );
+    const user = parseMcqAnswer(userAnswer);
+    const correct = parseMcqAnswer(correctAnswer);
+    // Letters decide when both sides have one: the stored key's wording often
+    // differs slightly from the option's ("A is false" vs "(A) is false").
+    // Otherwise (a typed answer on a question with no option list) compare words.
+    if (user.letter && correct.letter) return user.letter === correct.letter;
+    return user.text !== "" && user.text === correct.text;
   }
 
   if (questionType === "match") {
@@ -108,7 +122,7 @@ function matchesSingleAnswer(
     return parsePairs(userAnswer).join() === parsePairs(correctAnswer).join();
   }
 
-  return userNorm === correctNorm;
+  return normaliseAnswer(userAnswer) === normaliseAnswer(correctAnswer);
 }
 
 // correctAnswer is an array only for the handful of multi-accepted-answer
