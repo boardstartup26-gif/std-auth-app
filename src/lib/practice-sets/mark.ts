@@ -72,7 +72,7 @@ export interface GradedAnswer {
   totalMarks: number;
 }
 
-interface QuestionForMarking {
+export interface QuestionForMarking {
   id: string;
   question_text: string;
   is_subjective: boolean;
@@ -83,6 +83,12 @@ interface QuestionForMarking {
   stimulus: unknown;
   marking_schemes: MarkingScheme | MarkingScheme[] | null;
 }
+
+/** Everything marking needs, answer key included: never send these rows to a browser. */
+export const MARKING_SELECT =
+  "id, question_text, is_subjective, question_type, options, correct_answer, correct_option, stimulus, " +
+  "marking_schemes ( scheme_text, total_marks, key_points, model_answer, model_answer_verified, " +
+  "accepted_alternatives, common_errors, examiner_notes, marks_per_correct_point )";
 
 /** The IST calendar day credits were reserved on, so a refund lands on the same day's row. */
 export function usageDateOf(iso: string): string {
@@ -136,9 +142,10 @@ async function gradeWritten(
   scheme: MarkingScheme,
   answer: string,
   deadline: number,
+  label = "practice-paper",
 ): Promise<EvaluationOutput> {
   const raw = await requestGrading({
-    label: "practice-paper",
+    label,
     schema: ClaudeEvalSchema,
     budgetMs: Math.max(0, deadline + OVERRUN_MS - Date.now()),
     system: examinerSystem(subject),
@@ -178,6 +185,24 @@ async function gradeWritten(
     token_cost: CREDIT_COST_SUBJECTIVE,
     tokens_remaining: 0,
   };
+}
+
+/**
+ * Marks one answer once, with no credits, persistence or retry. Used for the
+ * free answer a visitor gets without an account (/api/evaluate/guest), so it is
+ * marked exactly as a signed-in student's would be.
+ */
+export async function gradeSingleAnswer(
+  subject: string,
+  q: QuestionForMarking,
+  answer: string,
+  { deadline, label }: { deadline: number; label: string },
+): Promise<EvaluationOutput> {
+  const scheme = Array.isArray(q.marking_schemes) ? q.marking_schemes[0] : q.marking_schemes;
+  if (!scheme) throw new Error("marking scheme missing");
+  return isSubjectiveGraded(q)
+    ? gradeWritten(subject, q, scheme, answer, deadline, label)
+    : gradeObjective(q, scheme, answer);
 }
 
 async function grade(
@@ -244,9 +269,7 @@ export async function markPaper(userId: string, setId: string, deadline: number)
     const { data: qs, error: qError } = await admin
       .from("questions")
       .select(
-        "id, question_text, is_subjective, question_type, options, correct_answer, correct_option, stimulus, " +
-          "marking_schemes ( scheme_text, total_marks, key_points, model_answer, model_answer_verified, " +
-          "accepted_alternatives, common_errors, examiner_notes, marks_per_correct_point )",
+        MARKING_SELECT,
       )
       .in(
         "id",

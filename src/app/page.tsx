@@ -12,6 +12,7 @@
 
 import type { Metadata } from "next";
 import { Kalam } from "next/font/google";
+import Link from "next/link";
 import { FaqAccordion } from "@/app/_components/FaqAccordion";
 import { MarkedPhrase } from "@/app/_components/MarkedPhrase";
 import { SiteFooter } from "@/app/_components/SiteFooter";
@@ -33,6 +34,7 @@ import { container, lead } from "@/app/_components/landing/parts";
 import { CORPUS, FAQ_ITEMS, FREE_PLAN, LIVE } from "@/app/_data/landing";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { SITE } from "@/lib/seo/site";
+import { SUBJECT_HUB_PATH } from "@/lib/seo/content/subjects";
 import {
   JsonLd,
   faqNode,
@@ -123,6 +125,12 @@ export default function Home() {
               </div>
               <p className="mt-4 text-[14px] text-ink-muted">
                 {FREE_PLAN.credits} written answers marked free every week. No card needed.
+              </p>
+              <p className="mt-2 text-[14px] text-ink-muted">
+                <Link href={SUBJECT_HUB_PATH} className="font-medium text-accent underline underline-offset-4">
+                  {LIVE.guestMarking ? "Pick a past question" : "Browse past papers"}
+                </Link>
+                {LIVE.guestMarking ? " and get one answer marked before you sign up." : " by subject and year."}
               </p>
             </div>
 

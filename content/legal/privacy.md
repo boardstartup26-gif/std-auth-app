@@ -28,9 +28,13 @@
     to a parent (src/lib/parent-report, parent_consents.reports_*). Reports
     go only to the address that confirmed consent, only after that parent
     opts in from the emailed link, and stop with one click.
+  - 1.7 added one marked answer without an account (src/lib/guest-marking,
+    src/app/api/evaluate/guest): the answer is never written to storage, the
+    be_guest cookie, the guest_marks counter (keyed hashes only; the IP hash is
+    cleared after two days), and be_guest_used / be_answer_draft_* in the browser.
 -->
 
-> **In short:** BoardEdge collects what it needs to run your account and grade your answers — your name, email, the answers you submit, and basic usage information. If you're under 18, you can try your first 2 evaluations right away; after that, we don't grade anything else until a parent or guardian confirms consent by email. We don't sell your data or show you ads. Answers to written questions are sent to our AI provider, Anthropic, to be graded, without your name or email attached. If you photograph a handwritten answer, the photo is sent to Anthropic to be read and graded, and we don't keep it. If you invite friends with your personal link, you see only their first name and how far along they are, never their marks or answers, and we never ask for your contacts. If you ask us to, we can send your parent or guardian a short weekly summary of your practice, but only after they agree to it from their own email, and they can stop it at any time. You can delete your account, and your answers with it, at any time.
+> **In short:** BoardEdge collects what it needs to run your account and grade your answers — your name, email, the answers you submit, and basic usage information. You can also have one answer marked without an account; we don't save it. If you're under 18, you can try your first 2 evaluations right away; after that, we don't grade anything else until a parent or guardian confirms consent by email. We don't sell your data or show you ads. Answers to written questions are sent to our AI provider, Anthropic, to be graded, without your name or email attached. If you photograph a handwritten answer, the photo is sent to Anthropic to be read and graded, and we don't keep it. If you invite friends with your personal link, you see only their first name and how far along they are, never their marks or answers, and we never ask for your contacts. If you ask us to, we can send your parent or guardian a short weekly summary of your practice, but only after they agree to it from their own email, and they can stop it at any time. You can delete your account, and your answers with it, at any time.
 
 ## Who we are
 
@@ -96,6 +100,7 @@ We do **not** collect your phone number, school, address, date of birth, payment
 | Reminding you when an answer is due for another go, in the app and by email (you can turn the emails off at any time) | Evaluation results, your email address and first name | Your consent |
 | Setting you a weekly plan of three practice tasks, in the app and by email (the email follows the same on/off switch as reminders) | Evaluation results, your email address and first name | Your consent |
 | Sending your parent or guardian a weekly practice summary, only if you ask and they agree | Evaluation results and progress figures, your first name, the parent or guardian email | Your consent and your parent's or guardian's |
+| Marking one answer without an account, and limiting it to one each | The answer, a random visitor ID and your IP address (both hashed when stored) | Your consent; legitimate use permitted under the DPDP Act for preventing abuse |
 | Applying the free weekly credit limit | Credit usage | Your consent |
 | Running invites and referral credits, and showing you how your invited friends are getting on | Invite record, the invited friend's first name and progress status | Your consent |
 | Spotting people inviting themselves to earn extra credits | Invite record, random visitor IDs | Legitimate use permitted under the DPDP Act |
@@ -117,6 +122,15 @@ Anthropic processes this data on our behalf under its commercial terms, which do
 Objective questions (such as multiple choice) are marked directly by BoardEdge and are not sent to Anthropic.
 
 Please don't write personal information — your full name, phone number, address, or anything about other people — in your answers. Your answers only need to contain the answer. When photographing an answer, frame just the page: keep faces, name labels and other people out of the photo.
+
+## Marking without an account
+
+You can have **one answer marked without signing up**, on any of our public past-paper question pages, when this is available.
+
+- **Your answer isn't saved.** We mark it, show you the result, and keep neither. A written answer is sent to our AI provider in the way described in [AI grading and Anthropic](#ai-grading-and-anthropic); an objective answer is marked by BoardEdge itself.
+- **We don't ask who you are.** Please keep names and personal details out of the answer.
+- **To keep it to one answer each,** we set a cookie called be_guest holding a random ID. We store a scrambled (hashed) form of that ID, a hashed form of your IP address, which question was marked, and when. We can't turn those back into your ID or address by reading them. The hashed IP address is cleared after about two days and the rest is deleted after about 13 months. Both happen the next time someone uses the free answer.
+- **If you're under 18,** please check with a parent or guardian first. The parental consent steps above apply once you create an account.
 
 ## Inviting friends
 
@@ -166,6 +180,9 @@ BoardEdge does not use advertising or third-party tracking cookies. We use:
 | be_attribution | Local storage | The referring site and campaign tags from your first visit | Until cleared |
 | be_ref | Cookie (not readable by page scripts) | Remembers the invite link you arrived from, so the student who invited you can be credited when you sign up | 30 days |
 | be_challenge | Cookie (not readable by page scripts) | If the invite was for a particular question, remembers which one so you can start there after signing up | 30 days, or until you finish setting up your account |
+| be_guest | Cookie (not readable by page scripts) | Remembers that this browser has had its one answer marked without an account | 1 year |
+| be_guest_used | Local storage | Shows the sign-up option once that answer has been used | Until cleared |
+| be_answer_draft_… | Local storage | Keeps an answer you haven't submitted yet, on your device only | Until it's marked, or ignored after 14 days |
 | be_first_touch_sent | Local storage | Remembers we've already counted your first visit | Until cleared |
 | be_session_id, be_session_touched_at | Session storage | Groups page views into a single visit | Until the tab is closed |
 
@@ -176,6 +193,7 @@ You can clear these at any time in your browser settings. If you block cookies, 
 - **Account, answers, results, credit usage, feedback, consent records and the parent or guardian email** — kept for as long as the account exists, and deleted when the account is deleted.
 - **Product usage events** — when you delete your account, events are unlinked from your account and kept only in pseudonymous form (tied to a random visitor ID, not to your name or email) so our overall usage figures stay accurate.
 - **Server and authentication logs** — kept by our providers for their standard, limited log-retention periods.
+- **Answers marked without an account** — not kept. The hashed counter that limits them is kept as described in [Marking without an account](#marking-without-an-account).
 - **Answer photos** — not kept by BoardEdge. They are used for the one grading request and then discarded; only the transcript you confirm is saved.
 - **Data held by Anthropic** — handled under Anthropic's retention policy for API data, as described above.
 

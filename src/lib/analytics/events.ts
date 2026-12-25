@@ -61,6 +61,16 @@ export const EVENTS = {
    */
   TRANSCRIPT_READY: "transcript_ready",
 
+  // ── Marking without an account ─────────────────────────────────────────────
+  /**
+   * Server: a visitor's one free answer was marked (/api/evaluate/guest). Shares
+   * the anon id with SIGNUP_COMPLETED, so the two join into a conversion rate.
+   * Kept apart from EVALUATION_COMPLETED, which counts students with accounts.
+   */
+  GUEST_MARK_COMPLETED: "guest_mark_completed",
+  /** Server: not marked. Carries `reason` ("visitor" | "network" | "daily" | "unavailable" | "marking_failed"). */
+  GUEST_MARK_REFUSED: "guest_mark_refused",
+
   // ── Model providers ────────────────────────────────────────────────────────
   /**
    * Server, free-tier grading only: one row per grading request. Carries

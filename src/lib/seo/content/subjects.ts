@@ -20,8 +20,9 @@
 //     History, Civics & Geography Papers 1–2, English Papers 1–2, and Economics
 //     and Environmental Science as Group II electives).
 //
-// No marking-scheme text or model answers ever appear on these pages: answer
-// keys only reach a student after they have attempted the question.
+// No marking-scheme text or model answers ever appear on these pages, or on the
+// question pages under them (src/lib/seo/questions.ts): answer keys only reach
+// someone after they have had an answer to that question marked.
 
 export interface SubjectLeak {
   title: string;

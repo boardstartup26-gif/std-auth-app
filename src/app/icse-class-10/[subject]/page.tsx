@@ -25,6 +25,8 @@ import {
   getSubjectPage,
   subjectPath,
 } from "@/lib/seo/content/subjects";
+import { paperPath, questionsHubPath } from "@/lib/seo/questions";
+import { LinkGrid } from "./_components/LinkGrid";
 import { GUIDES, guidePath } from "@/lib/seo/content/guides";
 
 export const dynamicParams = false;
@@ -113,6 +115,25 @@ export default async function SubjectPage({
             </Link>
           </div>
         </div>
+
+        {/* ─── Papers ────────────────────────────────────────────────────── */}
+        <section aria-labelledby="papers" className="mt-14">
+          <h2 id="papers" className="mb-5 font-display text-2xl text-foreground sm:text-[1.75rem]">
+            {page.name} past papers
+          </h2>
+          <LinkGrid
+            items={[
+              ...[...coverage.years].reverse().map((year) => ({
+                href: paperPath(page.slug, year),
+                title: `${page.name} ${year}`,
+              })),
+              {
+                href: questionsHubPath(page.slug),
+                title: `Browse by ${page.slug === "english-literature" ? "text" : "chapter"}`,
+              },
+            ]}
+          />
+        </section>
 
         {/* ─── Coverage ──────────────────────────────────────────────────── */}
         <section aria-labelledby="coverage" className="mt-14">

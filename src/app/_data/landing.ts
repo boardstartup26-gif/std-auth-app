@@ -13,6 +13,7 @@ import {
   REFERRAL_WEEKLY_BONUS,
   WEEKLY_CREDIT_LIMIT,
 } from "@/lib/constants";
+import { guestMarkingEnabled } from "@/lib/guest-marking/service";
 import { canGradePhotos } from "@/lib/evaluation/providers";
 import { parentConsentFlowEnabled } from "@/lib/parent-consent/service";
 import { parentReportsLive } from "@/lib/parent-report/service";
@@ -39,6 +40,8 @@ export const CORPUS = {
 export const LIVE = {
   photos: canGradePhotos(),
   parentReports: parentReportsLive() && parentConsentFlowEnabled(),
+  /** One marked answer without an account, on the public question pages. */
+  guestMarking: guestMarkingEnabled(),
 };
 
 export const FREE_PLAN = {

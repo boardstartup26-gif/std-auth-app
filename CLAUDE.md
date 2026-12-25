@@ -43,6 +43,13 @@ BoardEdge (package name `std-auth`) is an AI-powered answer evaluation platform 
 - Motion is CSS plus IntersectionObserver ([landing.css](src/app/_components/landing/landing.css)), with no GSAP. Content is never hidden before JavaScript runs. Inside the dark `.lp-ink` band, use canonical tokens (`bg-bg`, `text-ink`), not the older aliases.
 - `duration-base` and `duration-slow` are **not** real Tailwind v4 utilities (they silently fall back to 150 ms). Use `duration-300`/`duration-500`, or `var(--duration-*)` in CSS.
 
+### Public question pages and one answer without an account
+
+- `/icse-class-10/[subject]/` has `questions` (hub), `[year]` (paper), `chapter/[chapter]` and `[year]/[question]` pages, about 3,000 URLs, all in `/sitemap.xml`. They render on first visit and are cached for a week (`revalidate`), so builds never read the database. Data, slugs and ordering: [src/lib/seo/questions.ts](src/lib/seo/questions.ts).
+- **Never put answers on these pages.** `toPublic()` copies safe fields one by one; picture descriptions are dropped because they often give the answer. Drawing questions are listed on paper pages but have no page of their own.
+- `POST /api/evaluate/guest` marks one answer for a visitor with no account, using `gradeSingleAnswer()` in [mark.ts](src/lib/practice-sets/mark.ts), so it is marked like any other. The answer and result are never saved. Order: refusals → `claim_guest_mark` RPC (atomic limits) → model call → refund on failure. Anyone with a session is refused, so a withdrawn parental consent can't be bypassed.
+- Off unless `GUEST_MARKING_ENABLED=true`, and only after [20261225160545_guest_marks.sql](supabase/migrations/20261225160545_guest_marks.sql) is applied. `GUEST_MARK_DAILY_LIMIT` (200) is the spending cap; `GUEST_MARK_NETWORK_LIMIT` (10) is per IP per day. Pages and the landing page read the switch when they render, so changing it needs a redeploy.
+
 ### Handwritten answers (photo → transcript review → marks)
 
 - One Claude vision call reads the photo(s) **and** grades the transcript ([src/lib/evaluation/handwritten.ts](src/lib/evaluation/handwritten.ts)): the examiner prompt is used unchanged with a Section 10 addendum appended. `POST /api/evaluate/handwritten` returns only the transcript; the grade travels back to the browser **sealed** (AES-256-GCM, key derived from `PARENT_CONSENT_TOKEN_SECRET`), so marks can't be seen or altered before the student reviews the transcript.

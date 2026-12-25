@@ -9,6 +9,7 @@
 import { SITE, absoluteUrl } from "@/lib/seo/site";
 import { SUBJECT_HUB_PATH, SUBJECT_PAGES, corpusTotals, subjectPath } from "@/lib/seo/content/subjects";
 import { GUIDES, GUIDES_HUB_PATH, guidePath } from "@/lib/seo/content/guides";
+import { questionsHubPath } from "@/lib/seo/questions";
 import { POLICIES } from "@/lib/legal/policies";
 
 export const dynamic = "force-static";
@@ -28,6 +29,14 @@ export function GET() {
     ...SUBJECT_PAGES.map(
       (s) =>
         `- [ICSE Class 10 ${s.name}](${absoluteUrl(subjectPath(s.slug))}): ${s.coverage.questions} questions, years ${s.coverage.years.join(", ")}; where answers lose marks`,
+    ),
+    "",
+    "## Past papers",
+    "",
+    `Every question that can be marked has its own public page with an answer box, at ${absoluteUrl(SUBJECT_HUB_PATH)}/{subject}/{year}/{question}. Pages show the question, not its answer or marking scheme. All of them are in ${absoluteUrl("/sitemap.xml")}.`,
+    "",
+    ...SUBJECT_PAGES.map(
+      (s) => `- [ICSE ${s.name} past papers](${absoluteUrl(questionsHubPath(s.slug))}): by year and by chapter`,
     ),
     "",
     "## Guides",

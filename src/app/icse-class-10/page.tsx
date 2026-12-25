@@ -19,6 +19,7 @@ import {
   corpusTotals,
   subjectPath,
 } from "@/lib/seo/content/subjects";
+import { paperPath, questionsHubPath } from "@/lib/seo/questions";
 import { GUIDES, guidePath } from "@/lib/seo/content/guides";
 
 const TITLE = "ICSE Class 10 Past Papers With Official Marking Schemes";
@@ -97,6 +98,36 @@ export default function SubjectHubPage() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section aria-labelledby="papers" className="mt-16 border-t border-border pt-12">
+          <h2 id="papers" className="font-display text-2xl text-foreground sm:text-[1.75rem]">
+            Past papers by year
+          </h2>
+          <dl className="mt-6 divide-y divide-border border-y border-border">
+            {SUBJECT_PAGES.map((s) => (
+              <div key={s.slug} className="grid gap-x-8 gap-y-2 py-4 sm:grid-cols-[14rem_minmax(0,1fr)]">
+                <dt className="font-medium text-foreground">
+                  <Link href={questionsHubPath(s.slug)} className="transition-colors hover:text-accent">
+                    {s.name}
+                  </Link>
+                </dt>
+                <dd className={`flex flex-wrap gap-x-5 gap-y-2 ${numericFigures}`}>
+                  {[...s.coverage.years].reverse().map((year) => (
+                    <Link
+                      key={year}
+                      href={paperPath(s.slug, year)}
+                      prefetch={false}
+                      aria-label={`${s.name} ${year} past paper`}
+                      className="text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent"
+                    >
+                      {year}
+                    </Link>
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
         <section aria-labelledby="guides" className="mt-16 border-t border-border pt-12">
