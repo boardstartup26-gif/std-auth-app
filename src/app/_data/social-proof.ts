@@ -38,10 +38,15 @@ type Slot = Testimonial | null;
 
 // Supplied by the founder on 30 November 2026, without names. One typo was
 // fixed ("wwnd" to "and" in the second), and "ai" became "AI" in the third.
+// The founder supplied the first quote's wording, name and score on
+// 31 December 2026.
 export const TESTIMONIALS: readonly [Slot, Slot, Slot, Slot] = [
   {
     quote:
-      "It corrected each and every one of my errors. The feedback is phenomenal for CISCE standards as it gives you a conceptual clarity for your mistake as well as points out the keywords to be used!",
+      "It corrected each and every one of my errors. The feedback is phenomenal for ICSE standards, as it gives you conceptual clarity for your mistake as well as points out the keywords to be used!",
+    name: "Sohom Banerjee",
+    detail: "ICSE 2026 · 97% overall",
+    permission: "Founder confirmed on 31 December 2026 that the student and a parent or guardian agreed",
   },
   {
     quote:
