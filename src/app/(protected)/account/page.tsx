@@ -2,6 +2,8 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { DeleteAccountButton } from "./_components/DeleteAccountButton";
+import { SchoolProfile } from "../_school/SchoolProfile";
+import { schoolDetails } from "../_school/details";
 import { btnSecondary, cardPadded, pageShell, sectionLabel } from "@/lib/ui";
 import { readEmailReminders } from "@/lib/email/reminder-preferences";
 import { PendingSubmit } from "@/app/_components/states/PendingSubmit";
@@ -69,6 +71,7 @@ export default async function AccountPage({
               <p className="text-xs text-muted-foreground">Email</p>
               <p className="mt-1 text-sm font-medium text-foreground">{user.email}</p>
             </div>
+            <SchoolProfile key={user.id} account {...schoolDetails(user.user_metadata)} />
             <div>
               <p className="text-xs text-muted-foreground">Member since</p>
               <p className="mt-1 text-sm font-medium text-foreground">

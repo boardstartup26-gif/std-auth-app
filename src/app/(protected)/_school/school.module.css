@@ -1,0 +1,18 @@
+@media (prefers-reduced-motion: no-preference) {
+  .expand { animation: open 220ms ease-out; }
+  .tick { stroke-dasharray: 36; animation: draw 380ms ease-out; }
+  .collapse { overflow: hidden; animation: close 250ms 1900ms ease-in forwards; }
+}
+
+@keyframes open {
+  from { opacity: 0; transform: translateY(-4px); max-height: 3rem; }
+  to { opacity: 1; transform: translateY(0); max-height: 14rem; }
+}
+@keyframes draw {
+  from { stroke-dashoffset: 36; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes close {
+  from { max-height: 6rem; }
+  to { opacity: 0; max-height: 0; padding-block: 0; margin-top: 0; border-width: 0; }
+}

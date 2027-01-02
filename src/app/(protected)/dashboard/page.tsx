@@ -37,6 +37,8 @@ import { PrimaryActions } from "./_components/PrimaryActions";
 import { SubjectGrid } from "./_components/SubjectGrid";
 import { ToolShortcuts, type ToolTile } from "./_components/ToolShortcuts";
 import { HallSketch } from "./_components/Illustrations";
+import { SchoolProfile } from "../_school/SchoolProfile";
+import { schoolDetails } from "../_school/details";
 
 export const dynamic = "force-dynamic";
 
@@ -348,6 +350,8 @@ export default async function DashboardPage() {
         </div>
         <HallSketch className="-mt-2 hidden w-56 shrink-0 text-accent/55 sm:block lg:w-64" />
       </header>
+
+      <SchoolProfile key={user.id} {...schoolDetails(user.user_metadata)} />
 
       {/* ─── Practice ─────────────────────────────────────────────────── */}
       {/* When the practice reads failed, an open paper may exist that we

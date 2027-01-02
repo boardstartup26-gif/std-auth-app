@@ -67,6 +67,7 @@ A parent or guardian can withdraw consent at any time by emailing [contact.board
 ### Information you give us
 
 - **Account details** — your first name, last name, email address, and a password. Passwords are stored only as a secure hash by our authentication provider; we never see them.
+- **School name (optional)** — if you add it, we store it with your account and show it privately in Account, where you can edit it. We don’t show it to other students or send it for grading. If you choose “Maybe later”, we save when to remind you again.
 - **Google sign-in** — if you choose "Continue with Google", Google shares your name, email address, profile picture link, and a Google account identifier with us. We don't receive your Google password or access to your Google Drive, Gmail, or contacts.
 - **Your answers** — the text you type in response to questions, and the question you answered. For written questions you can instead upload **photos of a handwritten answer** (up to 3 pages). The photos are used only to read and grade that answer and are not stored; what we keep is the transcript you check and confirm.
 - **Feedback** — anything you write to us through the in-app feedback form, and any rating or tags you choose.
@@ -88,13 +89,14 @@ A parent or guardian can withdraw consent at any time by emailing [contact.board
 - **How you found us** — the website that referred you and any campaign tags (such as utm_source) in the link you first arrived from.
 - **Technical data** — your IP address and browser type are processed by our hosting and authentication providers to deliver the service, keep sessions secure, and prevent abuse. Our own analytics do not store your IP address.
 
-We do **not** collect your phone number, school, address, date of birth, payment details, precise location, or contacts, and we don't keep any photos (answer photos are discarded once they've been read, as described above).
+We do **not** collect your phone number, address, date of birth, payment details, precise location, or contacts, and we don't keep any photos (answer photos are discarded once they've been read, as described above).
 
 ## Why we use it
 
 | Purpose | Data used | Legal basis |
 |---|---|---|
 | Creating and securing your account, and sending you account emails (like a welcome message when you sign up) | Name, email, password hash, Google profile, session data | Your consent (and your parent's or guardian's, if you are under 18) |
+| Showing your school on your private profile or postponing the reminder | Optional school name or reminder date | Your consent (and your parent's or guardian's, if you are under 18) |
 | Grading your answers | Your answer (typed, or photos of a handwritten answer), the question, its marking scheme | Your consent |
 | Showing your history and progress | Answers, evaluation results | Your consent |
 | Reminding you when an answer is due for another go, in the app and by email (you can turn the emails off at any time) | Evaluation results, your email address and first name | Your consent |
